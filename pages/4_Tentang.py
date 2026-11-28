@@ -4,7 +4,8 @@ Halaman info: arsitektur model, pipeline, cara deploy.
 """
 import streamlit as st
 import os
-from utils.model_loader import load_all
+import pandas as pd
+from utils.model_loader import load_all, MODEL_DIR
 
 st.set_page_config(page_title="Tentang — RetailCast", page_icon="ℹ️", layout="wide")
 
@@ -157,8 +158,9 @@ retail_forecast/
 # 1. Clone / buat folder project
 mkdir retail_forecast && cd retail_forecast
 
-# 2. Buat virtual environment
-python -m venv venv
+# 2. Buat virtual environment (Python 3.10 – 3.12)
+py -3.11 -m venv venv     # Windows
+python3.11 -m venv venv   # Linux/Mac
 source venv/bin/activate     # Linux/Mac
 venv\\Scripts\\activate      # Windows
 
@@ -184,18 +186,16 @@ streamlit run app.py
 
     # Cek file model
     st.markdown("## ✅ Status File Model")
-    model_dir = "models"
     checks = []
     for k in meta["categories"]:
         cat_name = meta["category_map"][k]
-        m_ok = os.path.exists(f"{model_dir}/model_cat{k}.keras")
-        s_ok = os.path.exists(f"{model_dir}/scaler_cat{k}.pkl")
+        m_ok = os.path.exists(os.path.join(MODEL_DIR, f"model_cat{k}.keras"))
+        s_ok = os.path.exists(os.path.join(MODEL_DIR, f"scaler_cat{k}.pkl"))
         checks.append({
             "Kategori": cat_name,
             "Model .keras": "✅" if m_ok else "❌",
             "Scaler .pkl":  "✅" if s_ok else "❌",
         })
 
-    import pandas as pd
     df_check = pd.DataFrame(checks)
     st.dataframe(df_check, use_container_width=True, hide_index=True)

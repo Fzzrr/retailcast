@@ -2,6 +2,7 @@
 app.py — Entry point utama Streamlit
 Halaman: Dashboard ringkasan & navigasi
 """
+import os
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
@@ -21,7 +22,7 @@ st.set_page_config(
 st.markdown("""
 <style>
     /* Card metric */
-    [data-testid="metric-container"] {
+    [data-testid="stMetric"] {
         background: #1C1E2A;
         border: 1px solid #2E3148;
         border-radius: 12px;
@@ -48,7 +49,9 @@ st.markdown("""
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────
 with st.sidebar:
-    st.image("assets/logo.png", use_container_width=True) if __import__("os").path.exists("assets/logo.png") else None
+    logo_path = os.path.join(os.path.dirname(__file__), "assets", "logo.png")
+    if os.path.exists(logo_path):
+        st.image(logo_path, use_container_width=True)
     st.markdown("## 🏪 RetailCast")
     st.caption("Retail Inventory Forecasting System")
     st.divider()
@@ -130,7 +133,7 @@ def color_mape(val):
 
 styled_df = (
     df_rekap.style
-    .applymap(color_mape, subset=["MAPE Units Sold (%)", "MAPE Inventory (%)"])
+    .map(color_mape, subset=["MAPE Units Sold (%)", "MAPE Inventory (%)"])
     .format({
         "MAE Units Sold":       "{:,.2f}",
         "MAPE Units Sold (%)":  "{:.2f}%",

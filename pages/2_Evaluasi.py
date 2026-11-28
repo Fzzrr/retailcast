@@ -9,14 +9,14 @@ import numpy as np
 import plotly.graph_objects as go
 import os
 
-from utils.model_loader import load_all
+from utils.model_loader import load_all, MODEL_DIR
 from utils.charts import mape_bar_chart, category_comparison_chart
 
 st.set_page_config(page_title="Evaluasi — RetailCast", page_icon="📊", layout="wide")
 
 st.markdown("""
 <style>
-    [data-testid="metric-container"] {
+    [data-testid="stMetric"] {
         background:#1C1E2A; border:1px solid #2E3148; border-radius:12px; padding:16px;
     }
 </style>
@@ -112,7 +112,7 @@ with tab2:
     st.divider()
 
     # Plot gambar evaluasi (disimpan saat training)
-    plot_path = os.path.join("models", f"plot_cat{cat_id}.png")
+    plot_path = os.path.join(MODEL_DIR, f"plot_cat{cat_id}.png")
     if os.path.exists(plot_path):
         st.image(plot_path, caption=f"Hasil Evaluasi: {sel_cat}", use_container_width=True)
     else:
@@ -153,7 +153,7 @@ with tab3:
 
     styled = (
         df_rekap.style
-        .applymap(color_mape, subset=["MAPE Units Sold (%)", "MAPE Inventory (%)"])
+        .map(color_mape, subset=["MAPE Units Sold (%)", "MAPE Inventory (%)"])
         .format({
             "MAE Units Sold":       "{:,.2f}",
             "MAPE Units Sold (%)":  "{:.2f}%",

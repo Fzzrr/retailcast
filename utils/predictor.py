@@ -33,8 +33,9 @@ def forecast_future(
     preds_scaled   = []
 
     for _ in range(n_days):
-        x    = current_window[np.newaxis, :, :]       # (1, 30, 6)
-        pred = model.predict(x, verbose=0)[0]          # (2,)
+        x    = current_window[np.newaxis, :, :].astype("float32")  # (1, 30, 6)
+        # predict_on_batch jauh lebih cepat daripada predict() untuk 1 sampel per langkah
+        pred = np.asarray(model.predict_on_batch(x))[0]          # (2,)
         preds_scaled.append(pred)
 
         # Geser window: buang baris pertama, tambah baris baru

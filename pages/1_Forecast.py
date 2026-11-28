@@ -14,7 +14,7 @@ st.set_page_config(page_title="Forecast — RetailCast", page_icon="📈", layou
 
 st.markdown("""
 <style>
-    [data-testid="metric-container"] {
+    [data-testid="stMetric"] {
         background:#1C1E2A; border:1px solid #2E3148; border-radius:12px; padding:16px;
     }
 </style>
@@ -58,7 +58,8 @@ with st.sidebar:
 
 # ── Header ───────────────────────────────────────────────────────────────────
 st.markdown("# 📈 Forecast Inventory")
-st.markdown(f"Prediksi **{n_days} hari** ke depan untuk kategori **{cat_name}**")
+st.markdown(f"Prediksi **{n_days} hari** ke depan untuk kategori **{cat_name}** "
+            f"(mulai {(pd.to_datetime(meta['last_date']) + pd.Timedelta(days=1)).date()})")
 st.divider()
 
 # ── State management ─────────────────────────────────────────────────────────
@@ -96,6 +97,15 @@ if run_btn:
 if st.session_state.forecast_result is not None:
     df_pred      = st.session_state.forecast_result
     params       = st.session_state.forecast_params
+
+    # Hasil yang tampil berasal dari run terakhir; beri tahu jika sidebar sudah diubah
+    if (params["cat_name"], params["n_days"], params["safety_stock"]) != (cat_name, n_days, safety_stock):
+        st.warning(
+            f"Hasil di bawah masih untuk **{params['cat_name']}**, **{params['n_days']} hari**, "
+            f"safety stock **{params['safety_stock']:,}**. Klik **🚀 Jalankan Forecast** "
+            "untuk memperbarui sesuai parameter baru."
+        )
+
     safety_stock = params["safety_stock"]
     stats        = get_summary_stats(df_pred)
 
@@ -106,7 +116,7 @@ if st.session_state.forecast_result is not None:
     c3.metric("🏭 Avg Inventory",      f"{stats['avg_inventory']:,.0f}")
     c4.metric("⬇️ Min Inventory",      f"{stats['min_inventory']:,}",
               delta=f"{stats['min_inventory'] - safety_stock:+,} vs safety stock",
-              delta_color="normal" if stats["min_inventory"] >= safety_stock else "inverse")
+              delta_color="normal")
     c5.metric("⚠️ Hari Reorder",       f"{stats['reorder_days']} hari")
 
     st.divider()

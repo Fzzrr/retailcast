@@ -39,7 +39,18 @@ if data_source == "Upload file CSV":
         help="File CSV dari dataset Kaggle Retail Store Inventory Forecasting"
     )
     if uploaded:
-        df = pd.read_csv(uploaded)
+        try:
+            df = pd.read_csv(uploaded)
+        except Exception as e:
+            st.error(f"❌ Gagal membaca CSV: {e}")
+            st.stop()
+
+        required_cols = {"Date", "Category", "Units Sold", "Inventory Level"}
+        missing = required_cols - set(df.columns)
+        if missing:
+            st.error(f"❌ Kolom wajib tidak ditemukan: {', '.join(sorted(missing))}")
+            st.stop()
+
         st.success(f"✅ File dimuat: {df.shape[0]:,} baris × {df.shape[1]} kolom")
     else:
         st.info("👆 Upload file CSV untuk mulai eksplorasi")
@@ -117,6 +128,10 @@ if sel_seasons and "Seasonality" in df.columns:
 
 st.caption(f"Data setelah filter: **{len(df_f):,} baris**")
 st.divider()
+
+if df_f.empty:
+    st.warning("⚠️ Tidak ada data yang cocok dengan filter. Ubah filter di sidebar.")
+    st.stop()
 
 # ── Tab ──────────────────────────────────────────────────────────────────────
 tab1, tab2, tab3, tab4 = st.tabs([

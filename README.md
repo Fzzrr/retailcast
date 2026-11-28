@@ -44,8 +44,12 @@ Setelah training, folder `models/` akan terisi otomatis. Salin folder tersebut k
 
 ### 2. Install Dependency
 
+> ⚠️ Gunakan **Python 3.10 – 3.12** (disarankan 3.11). TensorFlow belum mendukung Python 3.13+/3.14.
+> Versi `keras` dan `scikit-learn` di `requirements.txt` sengaja di-pin sama dengan versi saat model disimpan.
+
 ```bash
-python -m venv venv
+py -3.11 -m venv venv           # Windows (pakai Python launcher)
+# atau: python3.11 -m venv venv  # Linux/Mac
 source venv/bin/activate        # Linux/Mac
 # atau: venv\Scripts\activate   # Windows
 
